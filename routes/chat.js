@@ -62,43 +62,6 @@ router.post(
   })
 );
 
-// TODO for test
-router.delete(
-  "/chat-record/:id",
-  handleErrorAsync(async (req, res, next) => {
-    const { id } = req.params;
-    await User.findOneAndUpdate({ _id: id }, { chatRecord: [] });
-    res.status(200).json({ message: "success" });
-  })
-);
-
-// TODO for test
-router.delete(
-  "/all/chat-record",
-  handleErrorAsync(async (req, res, next) => {
-    // const { id } = req.params;
-    await User.updateMany({}, { $set: { chatRecord: [] } });
-    const users = await User.find()
-    res.status(200).json({ message: "success", users });
-  })
-);
-
-//TODO for test
-router.delete(
-  "/chat-record",
-  handleErrorAsync(async (req, res, next) => {
-    await ChatRoom.deleteMany({});
-    res.status(200).json({ message: "success" });
-  })
-);
-
-//TODO for test
-
-router.get("/all", async (req, res, next) => {
-  const chatRecord = await ChatRoom.find();
-  res.status(200).json({ message: "success", chatRecord: chatRecord });
-});
-
 //取得聊天記錄
 router.get(
   "/chat-record",
