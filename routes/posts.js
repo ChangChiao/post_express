@@ -100,32 +100,26 @@ router.post(
   })
 );
 
-//修改貼文
+//修改貼文（只能改自己的）
 router.patch(
   "/:id",
+  isAuth,
   handleErrorAsync(async function (req, res, next) {
-    const { id } = req.params;
-    const { name, content } = req.body;
-    if (name === undefined || content === undefined) {
+    const { content } = req.body;
+    if (typeof content !== "string" || !content.trim()) {
       return next(appError(400, "參數有缺", next));
     }
-    const userExist = await User.findById(user).exec();
-    if (!userExist) {
-      return next(appError(400, "沒有這個使用者喔", next));
-    }
-    content && content.trim();
-    const target = await Posts.findByIdAndUpdate(
-      id,
-      { name, content },
+    const target = await Posts.findOneAndUpdate(
+      { _id: req.params.id, user: req.user._id },
+      { content: content.trim() },
       { new: true }
     );
-    if (target) {
-      res
-        .status(200)
-        .json({ message: "success", status: "success", post: target });
-    } else {
-      res.status(400).json({ message: "無此id", status: "fail" });
+    if (!target) {
+      return next(appError(404, "找不到貼文，或不是您的貼文", next));
     }
+    res
+      .status(200)
+      .json({ message: "success", status: "success", post: target });
   })
 );
 //按讚
@@ -205,20 +199,19 @@ router.post(
   })
 );
 
+//刪除貼文（只能刪自己的）
 router.delete(
   "/:id",
+  isAuth,
   handleErrorAsync(async function (req, res, next) {
-    const { id } = req.params;
-    await Posts.findByIdAndDelete(id);
+    const target = await Posts.findOneAndDelete({
+      _id: req.params.id,
+      user: req.user._id,
+    });
+    if (!target) {
+      return next(appError(404, "找不到貼文，或不是您的貼文", next));
+    }
     res.status(201).json({ message: "success", status: "success" });
-  })
-);
-
-router.delete(
-  "/",
-  handleErrorAsync(async function (req, res, next) {
-    await Posts.deleteMany({});
-    res.status(200).json({ message: "success", status: "success", posts: [] });
   })
 );
 
